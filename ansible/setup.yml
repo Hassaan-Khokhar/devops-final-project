@@ -1,0 +1,12 @@
+---
+- name: Configure OpsPulse Nodes
+  hosts: all
+  become: yes
+  tasks:
+    - name: Install curl and htop
+      apt:
+        name:
+          - curl
+          - htop
+        state: present
+        update_cache: yes

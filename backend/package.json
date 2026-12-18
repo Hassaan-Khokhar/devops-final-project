@@ -1,0 +1,14 @@
+{
+  "name": "opspulse-3tier-backend",
+  "version": "1.0.0",
+  "description": "OpsPulse 3-Tier DevOps Final Project Backend API",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "pg": "^8.12.0"
+  }
+}

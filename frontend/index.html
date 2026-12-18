@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpsPulse | 3-Tier Cloud DevOps Dashboard</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: rgba(17, 24, 39, 0.72);
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #38bdf8;
+      --accent2: #818cf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #f87171;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      background: radial-gradient(circle at top right, #1e1b4b, var(--bg) 50%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 28px;
+    }
+    .container { max-width: 1180px; margin: 0 auto; }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 18px 24px; background: var(--card); backdrop-filter: blur(14px);
+      border: 1px solid var(--border); border-radius: 16px; margin-bottom: 24px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: grid; place-items: center; font-weight: 800; color: #0b0f19;
+    }
+    .badge {
+      padding: 6px 14px; border-radius: 999px; font-size: 0.85rem; font-weight: 600;
+      background: rgba(52, 211, 153, 0.14); color: var(--green); border: 1px solid rgba(52, 211, 153, 0.35);
+    }
+    .hero { margin-bottom: 24px; }
+    .hero h1 { font-size: 1.9rem; margin-bottom: 6px; }
+    .hero p { color: var(--muted); font-size: 0.98rem; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .card {
+      background: var(--card); backdrop-filter: blur(14px);
+      border: 1px solid var(--border); border-radius: 16px; padding: 20px;
+    }
+    .stat-label { color: var(--muted); font-size: 0.85rem; margin-bottom: 8px; }
+    .stat-val { font-size: 2rem; font-weight: 700; color: var(--accent); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1.6fr; gap: 20px; }
+    @media (max-width: 850px) { .grid-2 { grid-template-columns: 1fr; } }
+    h2 { font-size: 1.15rem; margin-bottom: 14px; }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin: 10px 0 5px; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      background: rgba(11, 15, 25, 0.8); border: 1px solid var(--border);
+      color: var(--text); outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    button {
+      margin-top: 14px; width: 100%; padding: 11px; border: none; border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #0b0f19; font-weight: 700; cursor: pointer; font-size: 0.95rem;
+    }
+    button:hover { opacity: 0.92; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; }
+    .pill {
+      padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+    }
+    .pill-high { background: rgba(248, 113, 113, 0.15); color: var(--red); }
+    .pill-med { background: rgba(251, 191, 36, 0.15); color: var(--amber); }
+    .pill-low { background: rgba(52, 211, 153, 0.15); color: var(--green); }
+    .del-btn {
+      width: auto; margin: 0; padding: 5px 10px; font-size: 0.78rem;
+      background: rgba(248, 113, 113, 0.15); color: var(--red); border: 1px solid rgba(248, 113, 113, 0.3);
+    }
+    footer { text-align: center; color: var(--muted); font-size: 0.82rem; margin-top: 28px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">OP</div>
+        <div>
+          <strong>OpsPulse</strong>
+          <div style="font-size:0.78rem;color:var(--muted);">3-Tier Cloud Incident &amp; Service Tracker</div>
+        </div>
+      </div>
+      <div id="status" class="badge">System Healthy</div>
+    </header>
+
+    <div class="hero">
+      <h1>Infrastructure &amp; Deployment Console</h1>
+      <p>Tier 1: HTML/CSS/JS Frontend &bull; Tier 2: Node.js + Express REST API &bull; Tier 3: PostgreSQL Database</p>
+    </div>
+
+    <div class="stats">
+      <div class="card">
+        <div class="stat-label">Total Incidents</div>
+        <div class="stat-val" id="totalCount">0</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Open Issues</div>
+        <div class="stat-val" id="openCount" style="color:var(--amber);">0</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">API Tier</div>
+        <div class="stat-val" id="apiHealth" style="color:var(--green);font-size:1.4rem;margin-top:8px;">Checking...</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Database Engine</div>
+        <div class="stat-val" style="color:var(--accent2);font-size:1.4rem;margin-top:8px;">PostgreSQL 16</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Log New Incident</h2>
+        <form id="incidentForm">
+          <label for="title">Incident Title</label>
+          <input id="title" type="text" placeholder="e.g. Worker node CPU spike" required />
+          <label for="service">Service / Node</label>
+          <input id="service" type="text" placeholder="e.g. devops-k8s-worker" required />
+          <label for="severity">Severity</label>
+          <select id="severity">
+            <option value="HIGH">HIGH</option>
+            <option value="MEDIUM" selected>MEDIUM</option>
+            <option value="LOW">LOW</option>
+          </select>
+          <button type="submit">Create Incident</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Live Database Records</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Title</th>
+              <th>Service</th>
+              <th>Severity</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="incidentTable">
+            <tr><td colspan="5" style="color:var(--muted);">Loading from PostgreSQL...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <footer>
+      OpsPulse 3-Tier DevOps Lab Final &bull; Ready for Docker, Multi-Node Kubernetes, Jenkins, Selenium, Trivy &amp; Grafana
+    </footer>
+  </div>
+
+  <script>
+    async function checkHealth() {
+      try {
+        const res = await fetch('/api/health');
+        const data = await res.json();
+        document.getElementById('apiHealth').textContent = data.status === 'UP' ? 'Online (200)' : 'Degraded';
+        document.getElementById('status').textContent = 'System Healthy';
+      } catch (e) {
+        document.getElementById('apiHealth').textContent = 'Offline';
+        document.getElementById('status').textContent = 'Degraded';
+      }
+    }
+
+    async function loadIncidents() {
+      const tbody = document.getElementById('incidentTable');
+      try {
+        const res = await fetch('/api/incidents');
+        const rows = await res.json();
+        document.getElementById('totalCount').textContent = rows.length;
+        document.getElementById('openCount').textContent = rows.filter(r => r.status === 'OPEN').length;
+        if (!rows.length) {
+          tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted);">No incidents yet. Add one on the left.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = rows.map(r => `
+          <tr>
+            <td>#${r.id}</td>
+            <td>${r.title}</td>
+            <td style="color:var(--muted);">${r.service}</td>
+            <td><span class="pill ${r.severity === 'HIGH' ? 'pill-high' : r.severity === 'LOW' ? 'pill-low' : 'pill-med'}">${r.severity}</span></td>
+            <td><button class="del-btn" onclick="deleteIncident(${r.id})">Resolve</button></td>
+          </tr>
+        `).join('');
+      } catch (e) {
+        tbody.innerHTML = '<tr><td colspan="5" style="color:var(--red);">Failed to connect to Backend API.</td></tr>';
+      }
+    }
+
+    document.getElementById('incidentForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        title: document.getElementById('title').value.trim(),
+        service: document.getElementById('service').value.trim(),
+        severity: document.getElementById('severity').value
+      };
+      await fetch('/api/incidents', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      e.target.reset();
+      loadIncidents();
+    });
+
+    async function deleteIncident(id) {
+      await fetch('/api/incidents/' + id, { method: 'DELETE' });
+      loadIncidents();
+    }
+
+    checkHealth();
+    loadIncidents();
+  </script>
+</body>
+</html>
